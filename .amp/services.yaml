@@ -1,0 +1,26 @@
+# Orb dev services: `amp orb services ensure` starts both and prints portal URLs.
+# worker serves the built frontend from dist/ plus the API on a fixed port,
+# so the Vite proxy (https://localhost:8787) keeps working.
+services:
+  worker:
+    command: npx wrangler dev --port "$PORT"
+    port: 8787
+    env:
+      WRANGLER_SEND_METRICS: "false"
+    health: /api/servers
+    portal:
+      url: /
+      title: Server Monitor
+      description: >-
+        Wrangler local mode with local D1 (no Cloudflare login needed).
+        Admin at /admin, default password 123456. Seed demo data with
+        `node test/generate-sql.js` then
+        `npx wrangler d1 execute server-monitor-db --local --file=test/mock-data.sql`.
+  frontend:
+    command: npx vite --host --port "$PORT"
+    env:
+      WRANGLER_SEND_METRICS: "false"
+    portal:
+      url: /
+      title: Frontend (Vite HMR)
+      description: Vite dev server proxying API requests to the worker on port 8787.

@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# Fast repair only; dependencies come from the snapshot via .agents/setup.
+if [ ! -d node_modules ]; then
+  echo "node_modules is missing; run .agents/setup before starting services." >&2
+  exit 1
+fi
+[ -f .env ] || printf 'API_SECRET=123456\n' > .env
+[ -f .dev.vars ] || printf 'API_SECRET=123456\n' > .dev.vars

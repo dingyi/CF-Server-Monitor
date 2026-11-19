@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+start=$SECONDS
+step() { printf '\n==> [%ss] %s\n' "$((SECONDS - start))" "$*"; }
+
+step "Checking Node.js toolchain (engines: >=18)"
+if ! command -v node >/dev/null 2>&1; then
+  echo "Node.js is missing from this orb's base template; install Node 18+ before setup." >&2
+  exit 1
+fi
+node --version
+npm --version
+
+step "Installing npm dependencies"
+if [ -d node_modules ]; then
+  # Warm snapshot: let npm reconcile against package-lock.json instead of wiping node_modules.
+  npm install --no-audit --no-fund
+else
+  npm ci --no-audit --no-fund
+fi
+
+step "Preparing local env files (local-only defaults, never deployed)"
+[ -f .env ] || printf 'API_SECRET=123456\n' > .env
+[ -f .dev.vars ] || printf 'API_SECRET=123456\n' > .dev.vars
+
+step "Building frontend assets into dist/ (wrangler dev serves them)"
+npm run build:frontend
+
+step "Setup complete in $((SECONDS - start))s"

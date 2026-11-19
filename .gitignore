@@ -40,3 +40,7 @@ Thumbs.db
 # Cloudflare Workers
 .wrangler/
 dist/
+.dev.vars
+
+# Amp orb 生成的 portal 状态
+.amp/portals/
